@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -e
+
+# Ensure /proc, /sys, /dev are mounted in chroot
+if [ ! -d /proc/sys ]; then
+    mount -t proc proc /proc 2>/dev/null || true
+fi
+if [ ! -d /sys/kernel ]; then
+    mount -t sysfs sys /sys 2>/dev/null || true
+fi
+if [ ! -e /dev/null ]; then
+    mount -t devtmpfs udev /dev 2>/dev/null || true
+fi
+
+# Restore kernel to /boot/vmlinuz-linux if not present
+if [ ! -f /boot/vmlinuz-linux ]; then
+    for k in /usr/lib/modules/*/vmlinuz; do
+        if [ -f "$k" ]; then
+            echo "[NSNTR] Copying kernel from $k to /boot/vmlinuz-linux"
+            cp -f "$k" /boot/vmlinuz-linux
+            break
+        fi
+    done
+fi
+
+# Ensure /boot/grub, themes, and fonts directories exist and restore NSNTR GRUB theme
+mkdir -p /boot/grub/themes /boot/grub/fonts
+if [ -d /usr/share/grub/themes/nsntr-grub-theme ]; then
+    echo "[NSNTR] Restoring NSNTR GRUB theme to /boot/grub/nsntr-grub-theme"
+    cp -rf /usr/share/grub/themes/nsntr-grub-theme /boot/grub/
+    cp -rf /usr/share/grub/themes/nsntr-grub-theme /boot/grub/themes/
+    if [ -f /usr/share/grub/themes/nsntr-grub-theme/unicode.pf2 ]; then
+        cp -f /usr/share/grub/themes/nsntr-grub-theme/unicode.pf2 /boot/grub/fonts/unicode.pf2
+    fi
+fi
+if [ -f /usr/share/grub/unicode.pf2 ] && [ ! -f /boot/grub/fonts/unicode.pf2 ]; then
+    cp -f /usr/share/grub/unicode.pf2 /boot/grub/fonts/unicode.pf2
+fi
+
+# Ensure mkinitcpio preset is installed system preset (not archiso preset)
+mkdir -p /etc/mkinitcpio.d
+cat << 'EOF' > /etc/mkinitcpio.d/linux.preset
+# mkinitcpio preset file for the 'linux' package
+PRESETS=('default' 'fallback')
+
+ALL_kver='/boot/vmlinuz-linux'
+ALL_config='/etc/mkinitcpio.conf'
+
+default_image="/boot/initramfs-linux.img"
+fallback_image="/boot/initramfs-linux-fallback.img"
+fallback_options="-S autodetect"
+EOF
+
+# Remove archiso mkinitcpio config drop-in if exists in target
+rm -f /etc/mkinitcpio.conf.d/archiso.conf 2>/dev/null || true
+
+# Ensure Plymouth theme is configured
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme nsntrlinux 2>/dev/null || true
+fi
+
+# Ensure default wallpaper and Plasma desktop layout are configured in target system
+if [ -x /usr/bin/nsntr-setup-wallpaper ]; then
+    /usr/bin/nsntr-setup-wallpaper || true
+fi
+
+# Generate initramfs for the installed system
+mkinitcpio -p linux || mkinitcpio -P
+
+

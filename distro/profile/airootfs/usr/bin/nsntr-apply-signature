@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# NSNTR Linux — penerap tema GNOME saat login pertama (Live ISO maupun sistem terpasang).
+# Tema bawaan: NSNTR Fluent (gaya Windows 11).
+
+MARKER="$HOME/.config/.nsntr-theme-applied"
+
+# Tunggu GNOME Shell siap (maks 30 detik)
+for _ in $(seq 1 30); do
+    if gdbus introspect --session --dest org.gnome.Shell --object-path /org/gnome/Shell >/dev/null 2>&1; then
+        break
+    fi
+    sleep 1
+done
+sleep 2
+
+# Tandai shortcut installer di Desktop sebagai trusted agar DING menampilkan nama & ikon resmi
+if [[ -f "$HOME/Desktop/nsntrlinux-installer.desktop" ]]; then
+    chmod +x "$HOME/Desktop/nsntrlinux-installer.desktop" 2>/dev/null || true
+    gio set "$HOME/Desktop/nsntrlinux-installer.desktop" metadata::trusted true 2>/dev/null || true
+fi
+
+if [[ -f "$MARKER" ]]; then
+    exit 0
+fi
+
+/usr/bin/bash /usr/bin/nsntr-theme fluent first-login
+
+mkdir -p "$HOME/.config"
+touch "$MARKER"

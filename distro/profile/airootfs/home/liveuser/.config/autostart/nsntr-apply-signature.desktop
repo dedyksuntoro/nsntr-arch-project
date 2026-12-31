@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NSNTR Desktop Theme Applier
+Comment=Applies default NSNTR Fluent (Windows 11 style) GNOME theme on first login
+Exec=/usr/bin/bash /usr/bin/nsntr-apply-signature
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=GNOME;

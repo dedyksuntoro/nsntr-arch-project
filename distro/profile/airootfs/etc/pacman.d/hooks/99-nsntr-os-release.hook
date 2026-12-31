@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = lsb-release
+
+[Action]
+Description = Preserving NSNTR Linux OS branding in os-release, lsb-release, and issue...
+When = PostTransaction
+Exec = /usr/bin/sh -c 'if [ -f /usr/share/nsntrlinux/os-release ]; then cp -f /usr/share/nsntrlinux/os-release /usr/lib/os-release && cp -f /usr/share/nsntrlinux/os-release /etc/os-release; fi; if [ -f /usr/share/nsntrlinux/lsb-release ]; then cp -f /usr/share/nsntrlinux/lsb-release /etc/lsb-release; fi; if [ -f /usr/share/nsntrlinux/issue ]; then cp -f /usr/share/nsntrlinux/issue /etc/issue; fi'

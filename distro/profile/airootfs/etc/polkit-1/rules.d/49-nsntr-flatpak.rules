@@ -1,0 +1,8 @@
+// Allow wheel users (including liveuser) to auto-configure Flathub remote in GNOME Software without a popup on login
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.freedesktop.Flatpak.modify-repo" ||
+         action.id == "org.freedesktop.Flatpak.appstream-update") &&
+        subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});

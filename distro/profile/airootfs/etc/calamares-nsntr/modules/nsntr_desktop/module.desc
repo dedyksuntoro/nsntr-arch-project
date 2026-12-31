@@ -1,0 +1,7 @@
+# Module metadata
+---
+type: "job"
+name: "nsntr_desktop"
+interface: "python"
+script: "main.py"
+noconfig: true

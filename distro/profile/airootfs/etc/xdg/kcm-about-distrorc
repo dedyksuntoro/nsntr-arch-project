@@ -1,0 +1,6 @@
+[General]
+LogoPath=/usr/share/nsntrlinux/nsntrlinux-logo.png
+Website=https://artmediadeveloper.web.id/
+Variant=Signature Edition
+UseOSReleaseVersion=true
+ShowDumpInfo=true

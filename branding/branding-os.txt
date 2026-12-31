@@ -1,0 +1,11 @@
+NAME="NSNTR Linux"
+PRETTY_NAME="NSNTR Linux"
+ID=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;23;147;209"
+HOME_URL="https://artmediadeveloper.web.id/nsntr"
+DOCUMENTATION_URL="https://artmediadeveloper.web.id/nsntr/doc"
+SUPPORT_URL="https://artmediadeveloper.web.id/nsntr/support"
+BUG_REPORT_URL="https://artmediadeveloper.web.id/"
+PRIVACY_POLICY_URL="https://artmediadeveloper.web.id/"
+LOGO=nsntrlinux-logo

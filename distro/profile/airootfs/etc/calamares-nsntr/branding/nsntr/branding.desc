@@ -1,0 +1,37 @@
+---
+componentName:  nsntr
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 1050px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         NSNTR Linux
+    shortProductName:    NSNTR
+    version:             Rolling
+    shortVersion:        rolling
+    versionedName:       NSNTR Linux (Rolling)
+    shortVersionedName:  NSNTR Linux
+    bootloaderEntryName: NSNTR Linux
+    productUrl:          https://artmediadeveloper.web.id/nsntr
+    supportUrl:          https://artmediadeveloper.web.id/nsntr/support
+    knownIssuesUrl:      https://artmediadeveloper.web.id/nsntr
+    releaseNotesUrl:     https://artmediadeveloper.web.id/nsntr
+
+images:
+    productLogo:         "nsntrlinux-installer.png"
+    productIcon:         "nsntrlinux-installer.png"
+    productWelcome:      "welcome.png"
+
+slideshowAPI: 2
+
+style:
+   SidebarBackground:        "#1f232a"
+   SidebarText:              "#e0e6ed"
+   SidebarTextCurrent:       "#1793d1"
+   SidebarBackgroundCurrent: "#2b323d"
+
+slideshow:               "show.qml"

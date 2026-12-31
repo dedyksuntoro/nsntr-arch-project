@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=NSNTR Hub
+GenericName=NSNTR Theme & Desktop Center
+GenericName[id]=Pusat Tema & Desktop NSNTR
+Comment=Switch between Windows 11 and macOS themes and access quick system actions
+Comment[id]=Ganti tema Windows 11 / macOS dan akses pintasan sistem NSNTR Linux
+Exec=/usr/bin/nsntr-hub
+Icon=nsntr-hub
+Terminal=false
+Type=Application
+Categories=System;Settings;DesktopSettings;
+Keywords=nsntr;welcome;layout;theme;tema;appearance;tampilan;windows;macos;dock;
+StartupNotify=true
+StartupWMClass=nsntr-hub

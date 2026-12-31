@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=NSNTR Linux
+Description=NSNTR Linux boot splash theme (Colorful Loop)
+Comment=Based on Colorful Loop by Aditya Shakya (adi1090x)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nsntrlinux
+ScriptFile=/usr/share/plymouth/themes/nsntrlinux/nsntrlinux.script

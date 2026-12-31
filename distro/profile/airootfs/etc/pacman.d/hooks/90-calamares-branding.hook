@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = calamares
+
+[Action]
+Description = Patching Calamares validation status icons to emerald green...
+When = PostTransaction
+Depends = calamares
+Depends = sed
+Exec = /usr/bin/sh -c "/usr/bin/sed -i 's/#7f3fbf/#22c55e/g' /usr/lib/libcalamaresui.so* 2>/dev/null || true; /usr/bin/sed -i 's/gs_name = libcalamares.job.configuration\[\"gsName\"\]/gs_name = libcalamares.job.configuration.get(\"gsName\", None)/g' /usr/lib/calamares/modules/grubcfg/main.py 2>/dev/null || true"

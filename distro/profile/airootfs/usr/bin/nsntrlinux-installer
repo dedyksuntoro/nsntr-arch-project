@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# NSNTR Linux Installer Launcher (GNOME Wayland / XWayland compatible)
+
+LOG_FILE="/tmp/nsntr-installer.log"
+
+# Allow root to connect to the live user's XWayland display
+DISP="${DISPLAY:-:0}"
+if command -v xhost >/dev/null 2>&1; then
+    DISPLAY="$DISP" xhost +si:localuser:root >/dev/null 2>&1 || \
+    DISPLAY="$DISP" xhost +local: >/dev/null 2>&1 || true
+fi
+
+# Ensure grubcfg module does not crash on missing EndeavourOS gsName
+sudo sed -i 's/gs_name = libcalamares.job.configuration\["gsName"\]/gs_name = libcalamares.job.configuration.get("gsName", None)/g' \
+    /usr/lib/calamares/modules/grubcfg/main.py 2>/dev/null || true
+
+# Prepare clean root-owned XDG_RUNTIME_DIR so Qt6 runs cleanly as root
+sudo mkdir -p /tmp/calamares-runtime
+sudo chmod 700 /tmp/calamares-runtime
+
+# Launch Calamares reliably via XWayland (xcb) with explicit DISPLAY & XAUTHORITY
+exec sudo env \
+    DISPLAY="$DISP" \
+    XAUTHORITY="${XAUTHORITY:-}" \
+    QT_QPA_PLATFORM="xcb" \
+    XDG_RUNTIME_DIR="/tmp/calamares-runtime" \
+    calamares -d -c /etc/calamares-nsntr "$@" >>"$LOG_FILE" 2>&1

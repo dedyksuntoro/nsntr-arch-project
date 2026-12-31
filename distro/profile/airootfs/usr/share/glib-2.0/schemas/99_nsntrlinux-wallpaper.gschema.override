@@ -1,0 +1,122 @@
+[org.gnome.login-screen]
+enable-smartcard-authentication=false
+logo='/usr/share/nsntrlinux/boot-logo.png'
+
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/nsntrlinux-default.png'
+picture-uri-dark='file:///usr/share/backgrounds/nsntrlinux-default.png'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/nsntrlinux-default.png'
+picture-options='zoom'
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Fluent-round-Dark'
+icon-theme='Win11-dark'
+cursor-theme='Vanilla-DMZ'
+font-name='Inter 10'
+document-font-name='Inter 10'
+monospace-font-name='JetBrainsMono Nerd Font 10'
+clock-show-weekday=true
+show-battery-percentage=true
+
+[org.gnome.desktop.wm.preferences]
+button-layout=':minimize,maximize,close'
+titlebar-font='Inter Semi-Bold 10'
+num-workspaces=1
+
+[org.gnome.shell]
+disable-extension-version-validation=true
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'appindicatorsupport@rgcjonas.gmail.com', 'dash-to-panel@jderose9.github.com', 'arcmenu@arcmenu.com', 'blur-my-shell@aunetx', 'ding@rastersoft.com', 'simple-weather@romanlefler.com']
+favorite-apps=['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Software.desktop']
+
+[org.gnome.shell.extensions.user-theme]
+name='Fluent-round-Dark'
+
+[org.gnome.shell.extensions.arcmenu]
+update-notifier-enabled=false
+menu-layout='11'
+menu-button-appearance='Icon'
+menu-button-icon='/usr/share/nsntrlinux/menu-logo.png'
+menu-button-icon-size=35
+position-in-panel='Center'
+menu-button-position-offset=0
+menu-position-alignment=50
+override-menu-theme=true
+menu-background-color='rgba(32, 32, 36, 0.92)'
+menu-foreground-color='rgb(240, 244, 248)'
+menu-border-color='rgba(255, 255, 255, 0.12)'
+menu-border-radius=14
+pinned-apps=[{'id': 'firefox.desktop'}, {'id': 'org.gnome.Nautilus.desktop'}, {'id': 'org.gnome.Software.desktop'}, {'id': 'nsntr-hub.desktop'}, {'id': 'org.gnome.Settings.desktop'}, {'id': 'wordcraft.desktop'}, {'id': 'gridcraft.desktop'}, {'id': 'deckcraft.desktop'}, {'id': 'misterdownloadmanager.desktop'}, {'id': 'vlc.desktop'}, {'id': 'org.gnome.Calculator.desktop'}, {'id': 'org.gnome.Console.desktop'}]
+eleven-layout-extra-shortcuts=[{'id': 'org.gnome.Settings.desktop'}]
+
+[org.gnome.shell.extensions.dash-to-panel]
+extension-version=999
+panel-element-positions-monitors-sync=true
+panel-positions='{"0":"BOTTOM"}'
+panel-sizes='{"0":48}'
+panel-element-positions='{"0":[{"element":"showAppsButton","visible":false,"position":"stackedTL"},{"element":"activitiesButton","visible":false,"position":"stackedTL"},{"element":"leftBox","visible":true,"position":"stackedTL"},{"element":"centerBox","visible":true,"position":"centerMonitor"},{"element":"taskbar","visible":true,"position":"centerMonitor"},{"element":"rightBox","visible":true,"position":"stackedBR"},{"element":"systemMenu","visible":true,"position":"stackedBR"},{"element":"dateMenu","visible":true,"position":"stackedBR"},{"element":"desktopButton","visible":true,"position":"stackedBR"}]}'
+group-apps=true
+dot-position='BOTTOM'
+dot-style-focused='SEGMENTED'
+dot-style-unfocused='DOTS'
+appicon-margin=4
+animate-appicon-hover=false
+trans-use-custom-bg=true
+trans-bg-color='#1c1c20'
+trans-use-custom-opacity=true
+trans-panel-opacity=0.45
+
+[org.gnome.shell.extensions.dash-to-dock]
+dock-position='BOTTOM'
+extend-height=false
+dock-fixed=false
+intellihide=true
+intellihide-mode='FOCUS_APPLICATION_WINDOWS'
+dash-max-icon-size=48
+show-trash=true
+show-apps-at-top=false
+apply-custom-theme=false
+custom-background-color=false
+transparency-mode='DEFAULT'
+custom-theme-shrink=false
+running-indicator-style='DOTS'
+
+[org.gnome.shell.extensions.blur-my-shell.panel]
+blur=true
+override-background=true
+static-blur=false
+
+[org.gnome.shell.extensions.blur-my-shell.dash-to-dock]
+blur=true
+static-blur=false
+override-background=false
+show-border=false
+style-dash-to-dock=0
+
+[org.gnome.shell.extensions.logo-menu]
+use-custom-icon=true
+custom-icon-path='/usr/share/nsntrlinux/menu-logo.png'
+menu-button-icon-size=20
+symbolic-icon=false
+show-activities-button=false
+show-power-options=true
+show-lockscreen=true
+menu-button-terminal='kgx'
+
+[org.gnome.shell.extensions.just-perfection]
+activities-button=false
+clock-menu-position=1
+clock-menu-position-offset=0
+panel-size=28
+
+[org.gnome.shell.extensions.simple-weather]
+is-activated=true
+panel-box='left'
+hide-err-popup=true
+
+[org.gnome.mutter]
+dynamic-workspaces=false
+center-new-windows=true

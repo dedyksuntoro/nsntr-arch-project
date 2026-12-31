@@ -1,0 +1,9 @@
+[org/gnome/login-screen]
+logo='/usr/share/nsntrlinux/boot-logo.png'
+disable-user-list=false
+
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+icon-theme='Win11-dark'
+cursor-theme='Vanilla-DMZ'
+font-name='Inter 10'

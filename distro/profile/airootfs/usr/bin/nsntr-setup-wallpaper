@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# NSNTR Linux Default Setup (Runs as Root on Boot)
+
+# Compile GSettings schemas if needed so GNOME defaults are always active
+if command -v glib-compile-schemas >/dev/null 2>&1 && [[ -d /usr/share/glib-2.0/schemas ]]; then
+    glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+fi
+
+# Synchronize NSNTR Calamares configuration to /etc/calamares at boot
+if [[ -d /etc/calamares-nsntr ]]; then
+    mkdir -p /etc/calamares
+    cp -rf /etc/calamares-nsntr/* /etc/calamares/ 2>/dev/null || true
+fi

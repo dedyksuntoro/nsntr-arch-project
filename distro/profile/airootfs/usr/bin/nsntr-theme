@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# nsntr-theme — menerapkan tema GNOME NSNTR Linux secara instan & menyeluruh.
+#   nsntr-theme fluent [source] -> NSNTR Fluent (Windows 11 ala AnduinOS: Fluent-round-Dark, taskbar tengah + weather kiri, ArcMenu Eleven 35px, Blur)
+#   nsntr-theme aqua   [source] -> NSNTR Aqua   (macOS Tahoe: MacTahoe-Light Liquid Glass, top bar macOS + Logo Menu kiri + jam kanan, dock kaca dodge-windows, Genie effect)
+
+THEME="${1:-fluent}"
+
+set_g() {
+    gsettings set "$@" 2>/dev/null || true
+}
+
+set_ext_g() {
+    local uuid="$1" schema="$2" key="$3" val="$4"
+    local sdir="/usr/share/gnome-shell/extensions/$uuid/schemas"
+    if [[ -d "$sdir" ]]; then
+        gsettings --schemadir "$sdir" set "$schema" "$key" "$val" 2>/dev/null || \
+            gsettings set "$schema" "$key" "$val" 2>/dev/null || true
+    else
+        gsettings set "$schema" "$key" "$val" 2>/dev/null || true
+    fi
+}
+
+have_theme() { [[ -d "/usr/share/themes/$1" || -d "$HOME/.themes/$1" ]]; }
+have_icon()  { [[ -d "/usr/share/icons/$1"  || -d "$HOME/.local/share/icons/$1" ]]; }
+
+sync_gtk4_theme() {
+    local theme_name="$1"
+    local src="/usr/share/themes/$theme_name/gtk-4.0"
+    local dst="$HOME/.config/gtk-4.0"
+    rm -rf "$dst" 2>/dev/null || true
+    mkdir -p "$dst"
+    if [[ -d "$src" ]]; then
+        for item in "$src"/*; do
+            [[ -e "$item" ]] && ln -sfn "$item" "$dst/$(basename "$item")"
+        done
+    fi
+}
+
+# Pastikan validasi versi ekstensi nonaktif agar semua ekstensi selalu aktif di GNOME 51+
+set_g org.gnome.shell disable-extension-version-validation true
+
+# Pastikan wallpaper resmi NSNTR selalu terjaga
+DEFAULT_WP="file:///usr/share/backgrounds/nsntrlinux-default.png"
+set_g org.gnome.desktop.background picture-uri "$DEFAULT_WP"
+set_g org.gnome.desktop.background picture-uri-dark "$DEFAULT_WP"
+set_g org.gnome.desktop.background picture-options "'zoom'"
+set_g org.gnome.desktop.screensaver picture-uri "$DEFAULT_WP"
+
+# Nonaktifkan sementara ekstensi layout & user-theme sebelum mengubah setting agar cache internal benar-benar segar
+for ext in \
+    dash-to-panel@jderose9.github.com \
+    dash-to-dock@micxgx.gmail.com \
+    arcmenu@arcmenu.com \
+    simple-weather@romanlefler.com \
+    just-perfection-desktop@just-perfection \
+    logomenu@aryan_k \
+    compiz-alike-magic-lamp-effect@hermes83.github.com \
+    user-theme@gnome-shell-extensions.gcampax.github.com; do
+    gnome-extensions disable "$ext" 2>/dev/null || true
+done
+
+case "$THEME" in
+    fluent)
+        # 1. Gaya Windows 11 (AnduinOS recipe: Fluent-round-Dark, taskbar tengah + weather kiri, ArcMenu Eleven 35px, tanpa animasi hover, Blur)
+        GTK_THEME="Fluent-round-Dark"
+        have_theme "$GTK_THEME" || GTK_THEME="Fluent-Dark"
+        have_theme "$GTK_THEME" || GTK_THEME="Adwaita-dark"
+        ICON_THEME="Win11-dark"
+        have_icon "$ICON_THEME" || ICON_THEME="Papirus-Dark"
+        CURSOR_THEME="Vanilla-DMZ"
+        have_icon "$CURSOR_THEME" || CURSOR_THEME="Adwaita"
+
+        # Reset kunci monitor lama Dash to Panel agar konfigurasi baru tidak tertutup ID monitor lama
+        dconf reset -f /org/gnome/shell/extensions/dash-to-panel/ 2>/dev/null || true
+
+        # Konfigurasi ArcMenu -> Windows 11 Start Menu terpusat (ikon 35px, pinned bersih tanpa ArcMenu Settings)
+        PINNED_APPS="[{'id': 'firefox.desktop'}, {'id': 'org.gnome.Nautilus.desktop'}, {'id': 'org.gnome.Software.desktop'}, {'id': 'nsntr-hub.desktop'}, {'id': 'org.gnome.Settings.desktop'}, {'id': 'wordcraft.desktop'}, {'id': 'gridcraft.desktop'}, {'id': 'deckcraft.desktop'}, {'id': 'misterdownloadmanager.desktop'}, {'id': 'vlc.desktop'}, {'id': 'org.gnome.Calculator.desktop'}, {'id': 'org.gnome.Console.desktop'}]"
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu update-notifier-enabled false
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-layout "'11'"
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-button-appearance "'Icon'"
+        if [[ -f /usr/share/nsntrlinux/menu-logo.png ]]; then
+            set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-button-icon "'/usr/share/nsntrlinux/menu-logo.png'"
+        fi
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-button-icon-size 35
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu position-in-panel "'Center'"
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-button-position-offset 0
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-position-alignment 50
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu override-menu-theme true
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-background-color "'rgba(32, 32, 36, 0.92)'"
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-foreground-color "'rgb(240, 244, 248)'"
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-border-color "'rgba(255, 255, 255, 0.12)'"
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu menu-border-radius 14
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu pinned-apps "$PINNED_APPS"
+        set_ext_g arcmenu@arcmenu.com org.gnome.shell.extensions.arcmenu eleven-layout-extra-shortcuts "[{'id': 'org.gnome.Settings.desktop'}]"
+
+        # Konfigurasi Dash to Panel -> Weather di kiri (leftBox), Start + Taskbar di tengah (centerBox+taskbar), Tray+Clock+ShowDesktop di kanan
+        WIN11_ELEMS='{"0":[{"element":"showAppsButton","visible":false,"position":"stackedTL"},{"element":"activitiesButton","visible":false,"position":"stackedTL"},{"element":"leftBox","visible":true,"position":"stackedTL"},{"element":"centerBox","visible":true,"position":"centerMonitor"},{"element":"taskbar","visible":true,"position":"centerMonitor"},{"element":"rightBox","visible":true,"position":"stackedBR"},{"element":"systemMenu","visible":true,"position":"stackedBR"},{"element":"dateMenu","visible":true,"position":"stackedBR"},{"element":"desktopButton","visible":true,"position":"stackedBR"}]}'
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel extension-version 999
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel panel-element-positions-monitors-sync true
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel panel-positions "'{\"0\":\"BOTTOM\"}'"
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel panel-sizes "'{\"0\":48}'"
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel panel-element-positions "'$WIN11_ELEMS'"
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel group-apps true
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel dot-position "'BOTTOM'"
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel dot-style-focused "'SEGMENTED'"
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel dot-style-unfocused "'DOTS'"
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel appicon-margin 4
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel animate-appicon-hover false
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel trans-use-custom-bg true
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel trans-bg-color "'#1c1c20'"
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel trans-use-custom-opacity true
+        set_ext_g dash-to-panel@jderose9.github.com org.gnome.shell.extensions.dash-to-panel trans-panel-opacity 0.45
+
+        # Blur my Shell -> efek kaca Mica/Acrylic pada panel & overview
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.panel blur true
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.panel override-background true
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.panel static-blur false
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.overview blur true
+
+        # Terapkan aplikasi tersemat taskbar Windows 11 (Firefox, Files, Software)
+        set_g org.gnome.shell favorite-apps "['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Software.desktop']"
+
+        # Konfigurasi SimpleWeather -> aktif otomatis tanpa popup Welcome, posisi kiri bawah taskbar
+        set_ext_g simple-weather@romanlefler.com org.gnome.shell.extensions.simple-weather is-activated true
+        set_ext_g simple-weather@romanlefler.com org.gnome.shell.extensions.simple-weather panel-box "'left'"
+        set_ext_g simple-weather@romanlefler.com org.gnome.shell.extensions.simple-weather hide-err-popup true
+
+        # Terapkan warna gelap, tema Fluent-round-Dark (GTK3/GTK4/Shell), ikon Win11, kursor, tombol kanan
+        set_g org.gnome.desktop.interface color-scheme "'prefer-dark'"
+        set_g org.gnome.desktop.interface gtk-theme "'$GTK_THEME'"
+        set_g org.gnome.shell.extensions.user-theme name "'$GTK_THEME'"
+        set_g org.gnome.desktop.interface icon-theme "'$ICON_THEME'"
+        set_g org.gnome.desktop.interface cursor-theme "'$CURSOR_THEME'"
+        set_g org.gnome.desktop.wm.preferences button-layout "':minimize,maximize,close'"
+        sync_gtk4_theme "$GTK_THEME"
+
+        # Aktifkan kembali ekstensi Windows 11 secara berurutan
+        gnome-extensions enable user-theme@gnome-shell-extensions.gcampax.github.com 2>/dev/null || true
+        gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com 2>/dev/null || true
+        gnome-extensions enable blur-my-shell@aunetx 2>/dev/null || true
+        gnome-extensions enable ding@rastersoft.com 2>/dev/null || true
+        gnome-extensions enable dash-to-panel@jderose9.github.com 2>/dev/null || true
+        gnome-extensions enable arcmenu@arcmenu.com 2>/dev/null || true
+        gnome-extensions enable simple-weather@romanlefler.com 2>/dev/null || true
+        ;;
+
+    aqua)
+        # 2. Gaya macOS Tahoe (MacTahoe-Light Liquid Glass, Top Bar macOS + Logo Menu kiri + jam kanan, Dock mengambang Dodge Windows, Genie effect)
+        GTK_THEME="MacTahoe-Light"
+        have_theme "$GTK_THEME" || GTK_THEME="WhiteSur-Light"
+        have_theme "$GTK_THEME" || GTK_THEME="Adwaita"
+        ICON_THEME="MacTahoe"
+        have_icon "$ICON_THEME" || ICON_THEME="WhiteSur"
+        have_icon "$ICON_THEME" || ICON_THEME="Tela-circle-blue"
+        CURSOR_THEME="capitaine-cursors"
+        have_icon "$CURSOR_THEME" || CURSOR_THEME="Adwaita"
+
+        # Konfigurasi Just Perfection -> Top bar ramping 28px ala macOS, jam di pojok KANAN, hilangkan pil Activities GNOME
+        set_ext_g just-perfection-desktop@just-perfection org.gnome.shell.extensions.just-perfection activities-button false
+        set_ext_g just-perfection-desktop@just-perfection org.gnome.shell.extensions.just-perfection clock-menu-position 1
+        set_ext_g just-perfection-desktop@just-perfection org.gnome.shell.extensions.just-perfection clock-menu-position-offset 0
+        set_ext_g just-perfection-desktop@just-perfection org.gnome.shell.extensions.just-perfection panel-size 28
+
+        # Konfigurasi Logo Menu -> Ikon NSNTR (sama seperti ArcMenu), hilangkan tombol Activities/multi-desktop di sebelahnya
+        set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu use-custom-icon true
+        if [[ -f /usr/share/nsntrlinux/menu-logo.png ]]; then
+            set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu custom-icon-path "'/usr/share/nsntrlinux/menu-logo.png'"
+        fi
+        set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu menu-button-icon-size 20
+        set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu symbolic-icon false
+        set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu show-activities-button false
+        set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu show-power-options true
+        set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu show-lockscreen true
+        set_ext_g logomenu@aryan_k org.gnome.shell.extensions.logo-menu menu-button-terminal "'kgx'"
+
+        # Konfigurasi Dash to Dock -> Ikuti gaya Liquid Glass asli MacTahoe-Light (tanpa border putih tebal & tanpa kotak hitam)
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock dock-position "'BOTTOM'"
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock extend-height false
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock dock-fixed false
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock intellihide true
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock intellihide-mode "'FOCUS_APPLICATION_WINDOWS'"
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 48
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock show-trash true
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock show-apps-at-top false
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock apply-custom-theme false
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock custom-background-color false
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock transparency-mode "'DEFAULT'"
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock custom-theme-shrink false
+        set_ext_g dash-to-dock@micxgx.gmail.com org.gnome.shell.extensions.dash-to-dock running-indicator-style "'DOTS'"
+
+        # Blur my Shell -> blur kaca bersih tanpa override background gelap & tanpa border putih tebal di dock
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.panel blur true
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.panel override-background true
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.panel static-blur false
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur true
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.dash-to-dock static-blur false
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.dash-to-dock override-background false
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.dash-to-dock show-border false
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.dash-to-dock style-dash-to-dock 0
+        set_ext_g blur-my-shell@aunetx org.gnome.shell.extensions.blur-my-shell.overview blur true
+
+        # Terapkan urutan dock macOS: Files (Finder) paling kiri, Firefox, Software, NSNTR Hub di kiri divider
+        set_g org.gnome.shell favorite-apps "['org.gnome.Nautilus.desktop', 'firefox.desktop', 'org.gnome.Software.desktop', 'nsntr-hub.desktop']"
+
+        # Terapkan warna terang, tema MacTahoe-Light (GTK3/GTK4/Shell + traffic-light kiri), ikon MacTahoe, kursor macOS
+        set_g org.gnome.desktop.interface color-scheme "'default'"
+        set_g org.gnome.desktop.interface gtk-theme "'$GTK_THEME'"
+        set_g org.gnome.shell.extensions.user-theme name "'$GTK_THEME'"
+        set_g org.gnome.desktop.interface icon-theme "'$ICON_THEME'"
+        set_g org.gnome.desktop.interface cursor-theme "'$CURSOR_THEME'"
+        set_g org.gnome.desktop.wm.preferences button-layout "'close,minimize,maximize:'"
+        sync_gtk4_theme "$GTK_THEME"
+
+        # Aktifkan kembali ekstensi macOS Tahoe secara berurutan
+        gnome-extensions enable user-theme@gnome-shell-extensions.gcampax.github.com 2>/dev/null || true
+        gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com 2>/dev/null || true
+        gnome-extensions enable blur-my-shell@aunetx 2>/dev/null || true
+        gnome-extensions enable ding@rastersoft.com 2>/dev/null || true
+        gnome-extensions enable just-perfection-desktop@just-perfection 2>/dev/null || true
+        gnome-extensions enable logomenu@aryan_k 2>/dev/null || true
+        gnome-extensions enable compiz-alike-magic-lamp-effect@hermes83.github.com 2>/dev/null || true
+        gnome-extensions enable dash-to-dock@micxgx.gmail.com 2>/dev/null || true
+        ;;
+
+    *)
+        echo "Pemakaian: nsntr-theme [fluent|aqua]" >&2
+        exit 2
+        ;;
+esac
+
+# Pastikan 1 workspace (tanpa kotak virtual desktop berlebih)
+set_g org.gnome.mutter dynamic-workspaces false
+set_g org.gnome.desktop.wm.preferences num-workspaces 1
+
+exit 0

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=NSNTR Hub
+Comment=Show NSNTR Hub on login
+Comment[id]=Tampilkan NSNTR Hub saat login
+Exec=/usr/bin/nsntr-hub --autostart
+Icon=nsntr-hub
+Terminal=false
+Type=Application
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=GNOME;

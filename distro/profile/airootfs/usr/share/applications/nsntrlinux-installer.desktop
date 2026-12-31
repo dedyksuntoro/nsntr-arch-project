@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install NSNTR Linux
+GenericName=System Installer
+Comment=Install NSNTR Linux permanently to your disk
+Exec=/usr/bin/nsntrlinux-installer
+Icon=/usr/share/nsntrlinux/installer-icon.png
+Terminal=false
+StartupNotify=true
+Categories=System;

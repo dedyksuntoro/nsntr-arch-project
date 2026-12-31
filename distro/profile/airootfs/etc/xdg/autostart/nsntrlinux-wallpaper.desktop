@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NSNTR Wallpaper Setter
+Exec=/usr/bin/nsntr-setup-wallpaper
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel

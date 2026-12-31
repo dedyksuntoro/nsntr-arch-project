@@ -1,0 +1,13 @@
+[Unit]
+Description=NSNTR Linux Default Wallpaper System Setup
+DefaultDependencies=no
+After=local-fs.target
+Before=plasmalogin.service sddm.service display-manager.service graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nsntr-setup-wallpaper
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target multi-user.target
